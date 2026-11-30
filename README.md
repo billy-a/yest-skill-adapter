@@ -23,6 +23,14 @@ Public skill directories have grown rapidly, but installing community skills ver
 | **6-stack dev suite → Fastify TS API (`universal`)** | `polyglot-engineering-suite` (`MIT`) | `WARN` → `PASS` + `GREEN` | `1,201` tok | **`533` tok** + `check_src_hygiene.py` | **`-55.6%`** | `24,020` → **`10,660`** (`-13,360`) |
 | **Unlicensed local skill (safety check)** | Local skill with no `LICENSE` | `PASS` + **`RED` STOP** | `1,794` tok | **Hard stop (`0` files written)** | Blocked | — |
 
+**Sample prompt used for the unspoiled runs (no skill name, budget, or harness hints):**
+
+```text
+Adapt "<source-skill-path>" for my project at "<target-project-path>".
+```
+
+Each fresh subagent auto-triggered `yest-skill-adapter`, ran `audit_source.py` and `profile_target.py`, discovered the target stack and harness from project files (`package.json`, `DESIGN.md`, `CLAUDE.md`, `.agents/skills/` or `.claude/skills/`), pruned unused rules, offloaded deterministic checks to `scripts/` where helpful, and verified output with `validate_output.py`.
+
 ### Modeled Large Multi-Stack Pack Reference (20-Turn Session)
 
 *Modeled input-replay estimate assuming a 445K base conversation (8K system overhead + 1.5K growth/turn, before prompt caching):*
