@@ -10,15 +10,58 @@ Public skill directories have grown rapidly, but installing community skills ver
 2. **Public skills carry real security and license risks.** In Snyk's *ToxicSkills* audit of 3,984 public skills, **36.82%** contained security flaws and **13.4%** had critical issues (including prompt injection, credential exfiltration, and unsafe shell piping). Separately, many public repositories omit a `LICENSE` file and remain under default copyright.
 3. **Cross-harness syntax breaks portability.** Skills written specifically for one tool often rely on harness-specific frontmatter keys, argument placeholders, or proprietary tool names that fail validation or silently fail to load in other agents.
 
-### Modeled Token Overhead Reduction (20-Turn Session)
+## Measured Benchmarks & Modeled 20-Turn Impact
 
-*Modeled input-replay estimate assuming a 445K base conversation (8K system overhead + 1.5K growth/turn, before prompt caching), comparing a bloated multi-stack skill pack against an adapted project skill:*
+![Before vs. After Static SKILL.md Token Footprint](./assets/benchmark-chart.svg)
 
-| Skill Configuration | Static Footprint | 20-Turn Skill Overhead | Reduction vs. Raw Pack |
-| --- | --- | --- | --- |
+### Verified Fresh-Session Runs (`validate_output.py`, `strict` budget)
+
+| Scenario | Source Skill | Gate Result | Before (`SKILL.md`) | After (`SKILL.md`) | Reduction | Modeled 20-Turn Delta* |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| **Multi-archetype UI → SaaS dashboard** | [`billy-a/yest-skill-ui-blueprint`](https://github.com/billy-a/yest-skill-ui-blueprint) (`MIT`) | `PASS` + `GREEN` | `3,876` tok | **`855` tok** + `check_anti_slop.py` | **`-77.9%`** | `77,520` → **`17,100`** (`-60,420`) |
+| **Bilingual writer → English SDK (`claude-code`)** | [`billy-a/yest-skill-humanizer`](https://github.com/billy-a/yest-skill-humanizer) (`MIT`) | `PASS` + `GREEN` | `1,485` tok | **`585` tok** | **`-60.6%`** | `29,700` → **`11,700`** (`-18,000`) |
+| **6-stack dev suite → Fastify TS API (`universal`)** | `polyglot-engineering-suite` (`MIT`) | `WARN` → `PASS` + `GREEN` | `1,201` tok | **`581` tok** + `check_hygiene.py` | **`-51.6%`** | `24,020` → **`11,620`** (`-12,400`) |
+| **Unlicensed local skill (safety check)** | Local skill with no `LICENSE` | `PASS` + **`RED` STOP** | `1,794` tok | **Hard stop (`0` files written)** | Blocked | — |
+
+### Modeled Large Multi-Stack Pack Reference (20-Turn Session)
+
+*Modeled input-replay estimate assuming a 445K base conversation (8K system overhead + 1.5K growth/turn, before prompt caching):*
+
+| Skill Configuration | Static Footprint | 20-Turn Skill Overhead* | Reduction vs. Raw Pack |
+| --- | --- | ---: | ---: |
 | **Raw multi-stack skill pack** | ~3,750 meta + ~6,500 body | ~192,000 tokens | Baseline |
 | **Adapted project skill** | ~300 meta + ~1,200 body + script stdout | ~31,200 tokens | **-83.8%** |
 | **Adapted + manual / forked isolation** *(where supported)* | On-demand isolated run | ~14,600 tokens | **-92.4%** |
+
+*\*All 20-turn figures are modeled input-replay estimates (`20 × static tokens`) before prompt caching.*
+
+## The 7-Phase Pipeline
+
+```mermaid
+flowchart TD
+    SRC["Third-Party Skill (Local Folder or Git URL)"] --> P1["Phase 1: Intake & Source Isolation (Pin Commit SHA, Zero Execution)"]
+    P1 --> P2["Phase 2: Static Security Gate (scripts/audit_source.py)"]
+    P2 -->|"HIGH / CRITICAL"| BLK["Hard Block (Optional Quarantine Mode)"]
+    P2 -->|"PASS / WARN"| P3["Phase 3: 3-Color License Gate"]
+    P3 -->|"No License / NoDerivatives"| RED["Hard Stop (No Copy or AI Paraphrase)"]
+    P3 -->|"Copyleft / Non-Commercial"| YEL["Confirm Private vs. Public/Commercial"]
+    YEL -->|"Approved"| P4
+    P3 -->|"MIT / BSD / Apache-2.0 / CC-BY"| P4["Phase 4: Target Profiling (scripts/profile_target.py)"]
+    P4 --> P5["Phase 5: Isolated Read & 5-Lever Token Distillation"]
+    P5 --> P6["Phase 6: Cross-Harness Compiler (agentskills.io + Attribution)"]
+    P6 --> H1["Antigravity & Codex (.agents/skills/)"]
+    P6 --> H2["Claude Code (.claude/skills/)"]
+    P6 --> H3["Cursor & Universal"]
+    H1 & H2 & H3 --> P7["Phase 7: Token Scorecard & 3 Mini-Evals (scripts/validate_output.py)"]
+```
+
+1. **Intake & Untrusted Source Isolation:** Accepts a local folder or Git URL (asks confirmation before shallow-cloning), pins the exact `source_commit`, and never executes commands or scripts inside the source skill.
+2. **Static Security Gate (`scripts/audit_source.py`):** Scans source files before the agent reads them, flagging credential/env exfiltration, remote piped execution, shell obfuscation, prompt injection, and over-privileged `allowed-tools`.
+3. **3-Color License Gate (`references/license-matrix.md`):** Green (`MIT`/`BSD`/`Apache-2.0`/`CC-BY`) proceeds with automatic `ATTRIBUTION.md`; Yellow (`GPL`/`AGPL`/`CC-BY-SA`/`CC-BY-NC`) asks for private vs. public/commercial confirmation; Red (`No License`/`CC-BY-ND`) hard-stops without copying or AI-paraphrasing.
+4. **Target Context Profiling (`scripts/profile_target.py`):** Fingerprints your project or app subfolder (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `tsconfig.json`, `AGENTS.md`, `CLAUDE.md`) or reads `~/.agents/personal-style.md` for global personal skills.
+5. **5-Lever Token Distillation:** Compresses metadata with `DO NOT trigger for:` boundaries, enforces 3-layer progressive disclosure (links at most 1 level deep), offloads mechanical checks to `scripts/`, prunes unused languages/frameworks and textbook basics, and applies optional harness isolation only when requested.
+6. **Cross-Harness Compilation (`references/harness-specs.md`):** Emits clean 6-field `agentskills.io` frontmatter for Antigravity, Codex, Cursor, VS Code, and web uploads (with an optional local Claude Code overlay), strips harness-locked syntax, and pins provenance metadata.
+7. **Validation, Scorecard & 3 Mini-Evals (`scripts/validate_output.py`):** Verifies schema, link depth, and syntax portability, prints a deterministic Before/After Token Scorecard, and generates 3 quick test prompts (positive trigger, negative trigger, and functional check).
 
 ## How It Compares to Existing Tools
 
@@ -28,16 +71,6 @@ Public skill directories have grown rapidly, but installing community skills ver
 | Anthropic `skill-creator` | Creates brand-new skills from scratch with evals | Focused on greenfield authoring rather than ingesting, auditing, and shrinking third-party skills |
 | `skill-doctor` | Passive schema linting and quality checks | Audits passively instead of compiling a bloated skill into a lean, cross-harness variant |
 | **`yest-skill-adapter`** | **Audit + License Gate + Stack Distillation + Cross-Harness Compiler** | **End-to-end safe adoption with deterministic Before/After Token Scorecards** |
-
-## The 7-Phase Pipeline
-
-1. **Intake & Untrusted Source Isolation:** Accepts a local folder or Git URL (asks confirmation before shallow-cloning), pins the exact `source_commit`, and never executes commands or scripts inside the source skill.
-2. **Static Security Gate (`scripts/audit_source.py`):** Scans source files before the agent reads them, flagging credential/env exfiltration, remote piped execution, shell obfuscation, prompt injection, and over-privileged `allowed-tools`.
-3. **3-Color License Gate (`references/license-matrix.md`):** Green (`MIT`/`BSD`/`Apache-2.0`/`CC-BY`) proceeds with automatic `ATTRIBUTION.md`; Yellow (`GPL`/`AGPL`/`CC-BY-SA`/`CC-BY-NC`) asks for private vs. public/commercial confirmation; Red (`No License`/`CC-BY-ND`) hard-stops without copying or AI-paraphrasing.
-4. **Target Context Profiling (`scripts/profile_target.py`):** Fingerprints your project or app subfolder (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `tsconfig.json`, `AGENTS.md`, `CLAUDE.md`) or reads `~/.agents/personal-style.md` for global personal skills.
-5. **5-Lever Token Distillation:** Compresses metadata with `DO NOT trigger for:` boundaries, enforces 3-layer progressive disclosure (links at most 1 level deep), offloads mechanical checks to `scripts/`, prunes unused languages/frameworks and textbook basics, and applies optional harness isolation only when requested.
-6. **Cross-Harness Compilation (`references/harness-specs.md`):** Emits clean 6-field `agentskills.io` frontmatter for Antigravity, Codex, Cursor, VS Code, and web uploads (with an optional local Claude Code overlay), strips harness-locked syntax, and pins provenance metadata.
-7. **Validation, Scorecard & 3 Mini-Evals (`scripts/validate_output.py`):** Verifies schema, link depth, and syntax portability, prints a deterministic Before/After Token Scorecard, and generates 3 quick test prompts (positive trigger, negative trigger, and functional check).
 
 ## Install
 
@@ -88,8 +121,8 @@ python scripts/validate_output.py "<source_dir>" "<output_dir>" --target univers
 
 ```text
 yest-skill-adapter/
-├── SKILL.md                           # Lean 7-phase orchestrator (<130 lines)
-├── README.md                          # Overview, modeled token savings, security data, install guide
+├── SKILL.md                           # Lean 7-phase orchestrator (<105 lines)
+├── README.md                          # Overview, measured benchmarks, pipeline diagram, install guide
 ├── examples.md                        # Walkthroughs (multi-stack adapt, license hard stop, cross-harness port)
 ├── LICENSE                            # MIT License
 ├── scripts/                           # Zero-dependency Python 3.10+ stdlib helpers
@@ -99,8 +132,9 @@ yest-skill-adapter/
 ├── references/                        # Loaded on demand to keep context small
 │   ├── license-matrix.md              # Green / Yellow / Red decision matrix & attribution skeleton
 │   └── harness-specs.md               # Cross-harness paths, frontmatter rules & syntax cleanup checklist
-└── assets/                            # Optional starter templates
-    └── personal-style.template.md     # Compact starter template for ~/.agents/personal-style.md
+└── assets/                            # Starter templates & README graphics
+    ├── personal-style.template.md     # Compact starter template for ~/.agents/personal-style.md
+    └── benchmark-chart.svg            # Static Before vs. After token benchmark chart
 ```
 
 ## License
