@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 532" width="920" height="532" role="img" aria-labelledby="replayTitle replayDesc">
+  <title id="replayTitle">20-Turn Cumulative Input-Token Replay: ECC Profiles vs. Adapted Skills</title>
+  <desc id="replayDesc">Stacked horizontal bar chart comparing cumulative 20-turn input tokens across ECC Full, ECC Developer, ECC Core, Raw Multi-Stack Skill Pack, Adapted Project Skill, Adapted with Forked Isolation, and Baseline without skills.</desc>
+
+  <!-- Card Background (light surface for GitHub Light & Dark mode) -->
+  <rect x="1" y="1" width="918" height="530" rx="14" fill="#FAF8F5" stroke="#D6D3D1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1C1917">20-Turn Cumulative Input-Token Replay: ECC Profiles vs. Adapted Skills</text>
+  <text x="32" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#57534E">Base conversation (445K tokens) vs. static skill overhead replayed across 20 turns (modeled estimate before prompt caching)</text>
+
+  <!-- 3 KPI Cards -->
+  <g>
+    <rect x="32" y="74" width="274" height="72" rx="10" fill="#FFFFFF" stroke="#E7E5E4"/>
+    <rect x="32" y="74" width="274" height="4" rx="2" fill="#0F766E"/>
+    <text x="48" y="102" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#0F766E">-83.8%</text>
+    <text x="48" y="120" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1C1917">Less overhead vs. Raw Skill Pack</text>
+    <text x="48" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#78716C">31.2K vs. 192K skill overhead</text>
+
+    <rect x="323" y="74" width="274" height="72" rx="10" fill="#FFFFFF" stroke="#E7E5E4"/>
+    <rect x="323" y="74" width="274" height="4" rx="2" fill="#059669"/>
+    <text x="339" y="102" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#059669">-92.4%</text>
+    <text x="339" y="120" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1C1917">With Manual + Forked Isolation</text>
+    <text x="339" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#78716C">14.6K vs. 192K skill overhead</text>
+
+    <rect x="614" y="74" width="274" height="72" rx="10" fill="#FFFFFF" stroke="#E7E5E4"/>
+    <rect x="614" y="74" width="274" height="4" rx="2" fill="#BE123C"/>
+    <text x="630" y="102" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#BE123C">-98.4%</text>
+    <text x="630" y="120" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1C1917">Less overhead vs. ECC Full Profile</text>
+    <text x="630" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#78716C">31.2K vs. 2.00M skill overhead</text>
+  </g>
+
+  <!-- Legend -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#44403C">
+    <rect x="32" y="162" width="11" height="11" rx="2.5" fill="#D6D3D1"/>
+    <text x="48" y="171">Base Chat (445K)</text>
+    <rect x="166" y="162" width="11" height="11" rx="2.5" fill="#DC2626"/>
+    <text x="182" y="171">ECC Full / Dev</text>
+    <rect x="290" y="162" width="11" height="11" rx="2.5" fill="#D97706"/>
+    <text x="306" y="171">ECC Core / Raw Pack</text>
+    <rect x="448" y="162" width="11" height="11" rx="2.5" fill="#0F766E"/>
+    <text x="464" y="171">Adapted Project Skill</text>
+    <rect x="606" y="162" width="11" height="11" rx="2.5" fill="#059669"/>
+    <text x="622" y="171">Adapted + Forked</text>
+  </g>
+
+  <!-- Gridlines (0 to 2.5M -> x=255 to x=768, scale 0.205px per 1K; Base 445K = x=346) -->
+  <g stroke="#E7E5E4" stroke-width="1">
+    <line x1="255" y1="188" x2="255" y2="454"/>
+    <line x1="358" y1="188" x2="358" y2="454" stroke-dasharray="3,3"/>
+    <line x1="460" y1="188" x2="460" y2="454" stroke-dasharray="3,3"/>
+    <line x1="563" y1="188" x2="563" y2="454" stroke-dasharray="3,3"/>
+    <line x1="665" y1="188" x2="665" y2="454" stroke-dasharray="3,3"/>
+    <line x1="768" y1="188" x2="768" y2="454" stroke-dasharray="3,3"/>
+  </g>
+  <!-- Baseline 445K marker -->
+  <line x1="346" y1="184" x2="346" y2="454" stroke="#78716C" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+  <!-- Row 1: ECC Full (445K + 2000K = 2.44M) -->
+  <text x="32" y="206" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1C1917">ECC Full Profile</text>
+  <text x="32" y="220" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#78716C">~100K static context</text>
+  <rect x="255" y="196" width="91" height="20" rx="2" fill="#D6D3D1"/>
+  <rect x="346" y="196" width="410" height="20" rx="3" fill="#DC2626"/>
+  <text x="764" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B91C1C">2.44M (+2.00M)</text>
+
+  <!-- Row 2: ECC Developer (445K + 1000K = 1.45M) -->
+  <text x="32" y="244" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1C1917">ECC Developer</text>
+  <text x="32" y="258" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#78716C">~50K static context</text>
+  <rect x="255" y="234" width="91" height="20" rx="2" fill="#D6D3D1"/>
+  <rect x="346" y="234" width="205" height="20" rx="3" fill="#DC2626"/>
+  <text x="559" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B91C1C">1.45M (+1.00M)</text>
+
+  <!-- Row 3: ECC Core (445K + 400K = 845K) -->
+  <text x="32" y="282" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1C1917">ECC Core</text>
+  <text x="32" y="296" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#78716C">~20K static context</text>
+  <rect x="255" y="272" width="91" height="20" rx="2" fill="#D6D3D1"/>
+  <rect x="346" y="272" width="82" height="20" rx="3" fill="#D97706"/>
+  <text x="436" y="286" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B45309">845K (+400K)</text>
+
+  <!-- Row 4: Raw Multi-Stack Pack (445K + 192K = 637K) -->
+  <text x="32" y="320" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1C1917">Raw Multi-Stack Pack</text>
+  <text x="32" y="334" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#78716C">3.75K meta + 6.5K body</text>
+  <rect x="255" y="310" width="91" height="20" rx="2" fill="#D6D3D1"/>
+  <rect x="346" y="310" width="39" height="20" rx="3" fill="#D97706"/>
+  <text x="393" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B45309">637K (+192K)</text>
+
+  <!-- Row 5: Adapted Project Skill (445K + 31.2K = 476K) -->
+  <text x="32" y="358" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F766E">Adapted Project Skill</text>
+  <text x="32" y="372" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#57534E">0.3K meta + 1.2K body + script</text>
+  <rect x="255" y="348" width="91" height="20" rx="2" fill="#D6D3D1"/>
+  <rect x="346" y="348" width="7" height="20" rx="2" fill="#0F766E"/>
+  <text x="361" y="362" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0F766E">476K (+31.2K)</text>
+
+  <!-- Row 6: Adapted + Forked (445K + 14.6K = 460K) -->
+  <text x="32" y="396" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#059669">Adapted + Forked Subagent</text>
+  <text x="32" y="410" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#57534E">manual trigger + isolated run</text>
+  <rect x="255" y="386" width="91" height="20" rx="2" fill="#D6D3D1"/>
+  <rect x="346" y="386" width="4" height="20" rx="2" fill="#059669"/>
+  <text x="358" y="400" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#059669">460K (+14.6K)</text>
+
+  <!-- Row 7: Baseline (445K + 0) -->
+  <text x="32" y="434" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#57534E">Baseline (No Skill)</text>
+  <text x="32" y="448" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#78716C">8K system + 1.5K growth/turn</text>
+  <rect x="255" y="424" width="91" height="20" rx="2" fill="#D6D3D1"/>
+  <text x="354" y="438" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#57534E">445K (+0)</text>
+
+  <!-- X-axis ticks -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#78716C" text-anchor="middle">
+    <text x="255" y="472">0</text>
+    <text x="358" y="472">500K</text>
+    <text x="460" y="472">1.0M</text>
+    <text x="563" y="472">1.5M</text>
+    <text x="665" y="472">2.0M</text>
+    <text x="768" y="472">2.5M tokens</text>
+  </g>
+
+  <!-- Footer / Citations -->
+  <line x1="32" y1="486" x2="888" y2="486" stroke="#E7E5E4" stroke-width="1"/>
+  <text x="32" y="503" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#78716C">Modeled 20-turn input-token replay (8K system overhead + 1.5K/turn = 445K base, before prompt caching; every 1K static tokens = 20K cumulative).</text>
+  <text x="32" y="519" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#78716C">ECC v1.9+ profile static footprints (Full ~100K, Dev ~50K, Core ~20K) reflect published community Dev.to benchmark measurements.</text>
+</svg>

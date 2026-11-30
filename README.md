@@ -32,15 +32,20 @@ Adapt "<source-skill-path>" for my project at "<target-project-path>".
 
 Each fresh subagent auto-triggered `yest-skill-adapter`, ran `audit_source.py` and `profile_target.py`, discovered the target stack and harness from project files (`package.json`, `DESIGN.md`, `CLAUDE.md`, `.agents/skills/` or `.claude/skills/`), pruned unused rules, offloaded deterministic checks to `scripts/` where helpful, and verified output with `validate_output.py`.
 
-### Modeled Large Multi-Stack Pack Reference (20-Turn Session)
+### Modeled Large Skill Pack & ECC Profile Reference (20-Turn Session)
 
-*Modeled input-replay estimate assuming a 445K base conversation (8K system overhead + 1.5K growth/turn, before prompt caching):*
+![20-Turn Cumulative Input-Token Replay: ECC Profiles vs. Adapted Skills](./assets/replay-20turn-chart.svg)
 
-| Skill Configuration | Static Footprint | 20-Turn Skill Overhead* | Reduction vs. Raw Pack |
-| --- | --- | ---: | ---: |
-| **Raw multi-stack skill pack** | ~3,750 meta + ~6,500 body | ~192,000 tokens | Baseline |
-| **Adapted project skill** | ~300 meta + ~1,200 body + script stdout | ~31,200 tokens | **-83.8%** |
-| **Adapted + manual / forked isolation** *(where supported)* | On-demand isolated run | ~14,600 tokens | **-92.4%** |
+*Modeled input-replay estimate assuming a 445K base conversation (8K system overhead + 1.5K growth/turn, before prompt caching). ECC v1.9+ profile footprints reflect community Dev.to benchmark estimates:*
+
+| Skill Configuration | Static Footprint | 20-Turn Skill Overhead* | Total 20-Turn Input* | Reduction |
+| --- | --- | ---: | ---: | ---: |
+| **ECC Full profile** *(community v1.9+ est.)* | ~100,000 tokens | +2,000,000 tokens | ~2.44M | — |
+| **ECC Developer profile** *(community v1.9+ est.)* | ~50,000 tokens | +1,000,000 tokens | ~1.45M | — |
+| **ECC Core profile** *(community v1.9+ est.)* | ~20,000 tokens | +400,000 tokens | ~845K | — |
+| **Raw multi-stack skill pack** | ~3,750 meta + ~6,500 body | +192,000 tokens | ~637K | Raw baseline |
+| **Adapted project skill** | ~300 meta + ~1,200 body + script stdout | +31,200 tokens | ~476K | **-83.8% vs. Raw / -98.4% vs. ECC Full** |
+| **Adapted + manual / forked isolation** *(where supported)* | On-demand isolated run | +14,600 tokens | ~460K | **-92.4% vs. Raw** |
 
 *\*All 20-turn figures are modeled input-replay estimates (`20 × static tokens`) before prompt caching.*
 
@@ -174,7 +179,8 @@ yest-skill-adapter/
 │   └── harness-specs.md               # Cross-harness paths, frontmatter rules & syntax cleanup checklist
 └── assets/                            # Starter templates & README graphics
     ├── personal-style.template.md     # Compact starter template for ~/.agents/personal-style.md
-    └── benchmark-chart.svg            # Static Before vs. After token benchmark chart
+    ├── benchmark-chart.svg            # Static Before vs. After unspoiled benchmark chart
+    └── replay-20turn-chart.svg        # 20-turn input-token replay chart (ECC profiles vs. adapted skills)
 ```
 
 ## More Yest Skills
