@@ -1,14 +1,15 @@
 # Yest Skill Adapter
 
-Audit third-party Agent Skills for security and license compliance, then distill and compile them into lean, portable skills tailored to your project stack, personal style, and target coding agent.
+Audit third-party Agent Skills for security and license compliance, then distill and compile them into lean, portable skills tailored to your project stack, personal style, and target coding agent. Built for developers on **limited usage quotas** who want the craft of community skills without burning through rolling 5-hour or weekly limits.
 
 ## Why Adapt Instead of Installing Raw?
 
-Public skill directories have grown rapidly, but installing community skills verbatim introduces three common problems:
+Most community skills are written as monolithic multi-stack guides covering many languages and frameworks at once. Installing them verbatim creates four practical problems, especially on limited usage plans:
 
-1. **Context bloat compounds on every turn.** Coding agents replay active system prompts, skill metadata, and loaded `SKILL.md` instructions on every turn of a conversation. Every 1,000 static tokens kept in context adds 20,000 cumulative input tokens across a 20-turn session (before prompt caching). Overweight skills also risk silent truncation after context compaction when agents only retain the top portion of a long skill file.
-2. **Public skills carry real security and license risks.** In Snyk's *ToxicSkills* audit of 3,984 public skills, **36.82%** contained security flaws and **13.4%** had critical issues (including prompt injection, credential exfiltration, and unsafe shell piping). Separately, many public repositories omit a `LICENSE` file and remain under default copyright.
-3. **Cross-harness syntax breaks portability.** Skills written specifically for one tool often rely on harness-specific frontmatter keys, argument placeholders, or proprietary tool names that fail validation or silently fail to load in other agents.
+1. **Input-token replay multiplies every static token by your session length.** Coding agents resend your system prompt, active skill metadata, and loaded `SKILL.md` instructions on every turn. Every **1,000 static tokens** kept in context costs **20,000 cumulative input tokens** across a 20-turn session (before prompt caching) — and running 2–3 parallel sessions accelerates rolling 5-hour and weekly limits even faster.
+2. **Overweight skills silently lose rules during compaction.** When long sessions compress context, agents cap startup skill-list budgets (for example, ~1% of the context window and ~1,536 chars per skill entry in Claude Code) and keep only the first ~5,000 tokens per skill after compaction. Bloated skills risk silently dropping critical guardrails near the bottom of the file.
+3. **Public skills carry real security and copyright risks.** In Snyk's *ToxicSkills* audit of 3,984 public skills, **36.82%** contained security flaws and **13.4%** had critical issues (prompt injection, credential/env exfiltration, obfuscated shell payloads, and remote piped execution). Separately, a public GitHub repo without a `LICENSE` file remains under default exclusive copyright (Berne Convention), not open source.
+4. **Cross-harness syntax breaks portability.** Skills written for one agent often include harness-specific frontmatter keys, argument placeholders, or proprietary tool names that trigger schema errors or silently fail to load in another agent.
 
 ## Measured Benchmarks & Modeled 20-Turn Impact
 
@@ -43,6 +44,18 @@ Each fresh subagent auto-triggered `yest-skill-adapter`, ran `audit_source.py` a
 
 *\*All 20-turn figures are modeled input-replay estimates (`20 × static tokens`) before prompt caching.*
 
+## The 5 Token Engineering Levers
+
+Instead of asking an LLM to naively "summarize this file" (which often drops key guardrails), `yest-skill-adapter` cuts context structurally using five architectural levers:
+
+| Lever | What Changes | Token Impact |
+| --- | --- | --- |
+| **1. Metadata Compression & Negative Triggers** | Compresses `description` to `40–80` third-person tokens with concrete triggers and explicit `DO NOT trigger for:` clauses | Prevents false activations from burning quota on unrelated turns |
+| **2. 3-Layer Progressive Disclosure** | Keeps `SKILL.md` under budget (`<=800` strict / `<=1,500` balanced, `<500` lines) and moves deep tables/edge cases to `references/` at max 1-level link depth | Unopened reference files consume **0 context tokens** |
+| **3. Deterministic Script Offloading** | Moves repeatable regex, lint, formatting, or secret-scan checks out of prose into local scripts in `scripts/` | Script source code consumes **0 context tokens** — only compact stdout enters context |
+| **4. Stack Pruning & Degrees of Freedom** | Strips every language/framework absent from your target profile plus textbook basics modern models already know; keeps strict steps only for fragile actions | Cuts 50–80% of dead weight while preserving project-critical rules |
+| **5. Optional Harness Isolation** | Adds `disable-model-invocation: true` (0 startup listing tokens) or `context: fork` only when compiling explicitly for local harnesses that support them | Keeps rare or heavy workflows out of persistent conversation history |
+
 ## The 7-Phase Pipeline
 
 ```mermaid
@@ -65,11 +78,30 @@ flowchart TD
 
 1. **Intake & Untrusted Source Isolation:** Accepts a local folder or Git URL (asks confirmation before shallow-cloning), pins the exact `source_commit`, and never executes commands or scripts inside the source skill.
 2. **Static Security Gate (`scripts/audit_source.py`):** Scans source files before the agent reads them, flagging credential/env exfiltration, remote piped execution, shell obfuscation, prompt injection, and over-privileged `allowed-tools`.
-3. **3-Color License Gate (`references/license-matrix.md`):** Green (`MIT`/`BSD`/`Apache-2.0`/`CC-BY`) proceeds with automatic `ATTRIBUTION.md`; Yellow (`GPL`/`AGPL`/`CC-BY-SA`/`CC-BY-NC`) asks for private vs. public/commercial confirmation; Red (`No License`/`CC-BY-ND`) hard-stops without copying or AI-paraphrasing.
+3. **3-Color License Gate (`references/license-matrix.md`):** Evaluates license obligations before rewriting and blocks unlicensed or NoDerivatives sources automatically.
 4. **Target Context Profiling (`scripts/profile_target.py`):** Fingerprints your project or app subfolder (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `tsconfig.json`, `AGENTS.md`, `CLAUDE.md`) or reads `~/.agents/personal-style.md` for global personal skills.
-5. **5-Lever Token Distillation:** Compresses metadata with `DO NOT trigger for:` boundaries, enforces 3-layer progressive disclosure (links at most 1 level deep), offloads mechanical checks to `scripts/`, prunes unused languages/frameworks and textbook basics, and applies optional harness isolation only when requested.
-6. **Cross-Harness Compilation (`references/harness-specs.md`):** Emits clean 6-field `agentskills.io` frontmatter for Antigravity, Codex, Cursor, VS Code, and web uploads (with an optional local Claude Code overlay), strips harness-locked syntax, and pins provenance metadata.
-7. **Validation, Scorecard & 3 Mini-Evals (`scripts/validate_output.py`):** Verifies schema, link depth, and syntax portability, prints a deterministic Before/After Token Scorecard, and generates 3 quick test prompts (positive trigger, negative trigger, and functional check).
+5. **5-Lever Token Distillation:** Maps core rules and guardrails, then applies the five token engineering levers above without dropping critical safety constraints.
+6. **Cross-Harness Compilation (`references/harness-specs.md`):** Emits clean 6-field `agentskills.io` frontmatter (or local Claude Code overlay when requested), strips harness-locked syntax, pins provenance metadata, and writes `ATTRIBUTION.md`.
+7. **Validation, Scorecard & 3 Mini-Evals (`scripts/validate_output.py`):** Verifies schema, link depth, and syntax portability, prints a deterministic Before/After Token Scorecard, and outputs 3 quick test prompts (positive trigger, negative trigger, and functional check).
+
+## Safety & Portability Built In
+
+### 3-Color License Gate
+
+| Gate | Licenses | Behavior |
+| --- | --- | --- |
+| **Green** | `MIT`, `BSD`, `ISC`, `Apache-2.0`, `CC-BY`, `Unlicense`, `CC0` | Proceeds automatically and writes `ATTRIBUTION.md` preserving original copyright notices (plus `NOTICE` + change summary for `Apache-2.0`). |
+| **Yellow** | `GPL`, `AGPL`, `LGPL`, `CC-BY-SA`, `CC-BY-NC` | Pauses to confirm whether output stays strictly local/private or will be committed to a public/commercial repo (blocks `CC-BY-NC` on commercial repos). |
+| **Red** | `No License`, `CC-BY-ND`, `CC-BY-NC-ND` | **Hard Stop.** Never copies or AI-paraphrases unlicensed text; suggests requesting a license upstream, picking a permissive alternative, or starting fresh from your own requirements. |
+
+### Cross-Harness Gotchas Fixed Automatically
+
+| Target Harness | Workspace Path | What the Compiler Enforces |
+| --- | --- | --- |
+| **Universal / Antigravity** | `.agents/skills/<name>/` | Pure 6-field `agentskills.io` frontmatter; strips `$ARGUMENTS`, Claude `Task tool` / `TodoWrite`, extended keys, and `"You are"` / `"PROACTIVELY"` openers. |
+| **Claude Code** | `.claude/skills/<name>/` | Supports optional local overlay keys (`disable-model-invocation`, `context: fork`, `argument-hint`) only when `--target claude-code` is selected. |
+| **OpenAI Codex** | `.agents/skills/<name>/` | Clean 6-field frontmatter, 1-level relative links, and concise startup metadata. |
+| **Cursor / VS Code** | `.agents/skills/<name>/` | Portable `.agents/skills/` layout with strict schema validation and zero proprietary tool assumptions. |
 
 ## How It Compares to Existing Tools
 
@@ -130,7 +162,7 @@ python scripts/validate_output.py "<source_dir>" "<output_dir>" --target univers
 ```text
 yest-skill-adapter/
 ├── SKILL.md                           # Lean 7-phase orchestrator (<105 lines)
-├── README.md                          # Overview, measured benchmarks, pipeline diagram, install guide
+├── README.md                          # Overview, benchmarks, 5 levers, pipeline diagram, install guide
 ├── examples.md                        # Walkthroughs (multi-stack adapt, license hard stop, cross-harness port)
 ├── LICENSE                            # MIT License
 ├── scripts/                           # Zero-dependency Python 3.10+ stdlib helpers
