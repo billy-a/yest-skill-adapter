@@ -177,6 +177,11 @@ yest-skill-adapter/
     └── benchmark-chart.svg            # Static Before vs. After token benchmark chart
 ```
 
+## More Yest Skills
+
+- [yest-skill-ui-blueprint](https://github.com/billy-a/yest-skill-ui-blueprint): Research-first per-app UI/UX blueprints (`DESIGN.md` + `tokens.css`) with anti-slop and Baseline web guardrails.
+- [yest-skill-humanizer](https://github.com/billy-a/yest-skill-humanizer): 7-rule bilingual (Bahasa Indonesia + English) prose and social-copy humanizer that preserves every fact verbatim.
+
 ## License
 
 MIT © [Billy](https://github.com/billy-a)
