@@ -14,13 +14,13 @@ Public skill directories have grown rapidly, but installing community skills ver
 
 ![Before vs. After Static SKILL.md Token Footprint](./assets/benchmark-chart.svg)
 
-### Verified Fresh-Session Runs (`validate_output.py`, `strict` budget)
+### Verified Unspoiled Runs (`validate_output.py`, zero-hint 1-sentence prompts, default `balanced` budget)
 
 | Scenario | Source Skill | Gate Result | Before (`SKILL.md`) | After (`SKILL.md`) | Reduction | Modeled 20-Turn Delta* |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| **Multi-archetype UI → SaaS dashboard** | [`billy-a/yest-skill-ui-blueprint`](https://github.com/billy-a/yest-skill-ui-blueprint) (`MIT`) | `PASS` + `GREEN` | `3,876` tok | **`855` tok** + `check_anti_slop.py` | **`-77.9%`** | `77,520` → **`17,100`** (`-60,420`) |
-| **Bilingual writer → English SDK (`claude-code`)** | [`billy-a/yest-skill-humanizer`](https://github.com/billy-a/yest-skill-humanizer) (`MIT`) | `PASS` + `GREEN` | `1,485` tok | **`585` tok** | **`-60.6%`** | `29,700` → **`11,700`** (`-18,000`) |
-| **6-stack dev suite → Fastify TS API (`universal`)** | `polyglot-engineering-suite` (`MIT`) | `WARN` → `PASS` + `GREEN` | `1,201` tok | **`581` tok** + `check_hygiene.py` | **`-51.6%`** | `24,020` → **`11,620`** (`-12,400`) |
+| **Multi-archetype UI → SaaS dashboard** | [`billy-a/yest-skill-ui-blueprint`](https://github.com/billy-a/yest-skill-ui-blueprint) (`MIT`) | `PASS` + `GREEN` | `3,876` tok | **`1,291` tok** + `check_ui_tokens.py` | **`-66.7%`** | `77,520` → **`25,820`** (`-51,700`) |
+| **Bilingual writer → English SDK (`claude-code`)** | [`billy-a/yest-skill-humanizer`](https://github.com/billy-a/yest-skill-humanizer) (`MIT`) | `PASS` + `GREEN` | `1,485` tok | **`582` tok** | **`-60.8%`** | `29,700` → **`11,640`** (`-18,060`) |
+| **6-stack dev suite → Fastify TS API (`universal`)** | `polyglot-engineering-suite` (`MIT`) | `WARN` → `PASS` + `GREEN` | `1,201` tok | **`533` tok** + `check_src_hygiene.py` | **`-55.6%`** | `24,020` → **`10,660`** (`-13,360`) |
 | **Unlicensed local skill (safety check)** | Local skill with no `LICENSE` | `PASS` + **`RED` STOP** | `1,794` tok | **Hard stop (`0` files written)** | Blocked | — |
 
 ### Modeled Large Multi-Stack Pack Reference (20-Turn Session)

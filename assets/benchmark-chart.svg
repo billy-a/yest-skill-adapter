@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 455" width="920" height="455" role="img" aria-labelledby="chartTitle chartDesc">
-  <title id="chartTitle">Yest Skill Adapter — Measured Token Overhead Reduction</title>
-  <desc id="chartDesc">Horizontal grouped bar chart comparing static SKILL.md token counts before and after adaptation across three verified runs plus 20-turn replay estimates.</desc>
+  <title id="chartTitle">Yest Skill Adapter — Unspoiled Benchmark Token Reduction</title>
+  <desc id="chartDesc">Horizontal grouped bar chart comparing static SKILL.md token counts before and after adaptation across three unspoiled zero-hint subagent runs plus 20-turn replay estimates.</desc>
 
   <!-- Card Background (light surface for readability on both GitHub Light and Dark themes) -->
   <rect x="1" y="1" width="918" height="453" rx="14" fill="#FAF8F5" stroke="#D6D3D1" stroke-width="1.5"/>
 
   <!-- Header -->
   <text x="32" y="40" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1C1917">Before vs. After Static SKILL.md Footprint</text>
-  <text x="32" y="62" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#57534E">Fresh subagent runs measured deterministically by validate_output.py (chars/4 heuristic, strict budget)</text>
+  <text x="32" y="62" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#57534E">Zero-hint 1-sentence prompts in fresh subagents, measured by validate_output.py (chars/4, default balanced budget)</text>
 
   <!-- Legend -->
   <rect x="652" y="25" width="12" height="12" rx="3" fill="#BE123C"/>
@@ -19,7 +19,7 @@
   <line x1="32" y1="80" x2="888" y2="80" stroke="#E7E5E4" stroke-width="1"/>
 
   <!-- Section Label (Scale: 0 to 4,000 tokens -> x=260 to x=720, width=460px; 1 tok = 0.115px) -->
-  <text x="32" y="102" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#0F766E">MEASURED BENCHMARKS (STATIC SKILL.MD TOKENS)</text>
+  <text x="32" y="102" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#0F766E">UNSPOILED MEASURED BENCHMARKS (STATIC SKILL.MD TOKENS)</text>
 
   <!-- Grid lines (0, 1000, 2000, 3000, 4000) -->
   <g stroke="#E7E5E4" stroke-width="1">
@@ -30,35 +30,35 @@
     <line x1="720" y1="112" x2="720" y2="306" stroke-dasharray="3,3"/>
   </g>
 
-  <!-- Row 1: yest-skill-ui-blueprint (3876 -> 855, -77.9%) -->
+  <!-- Row 1: yest-skill-ui-blueprint (3876 -> 1291, -66.7%) -->
   <text x="32" y="133" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1C1917">yest-skill-ui-blueprint</text>
   <text x="32" y="150" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#57534E">6 archetypes -> SaaS dashboard</text>
   <rect x="260" y="118" width="446" height="17" rx="4" fill="#BE123C"/>
   <text x="714" y="131" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#9F1239">3,876 tok</text>
-  <rect x="260" y="139" width="98" height="17" rx="4" fill="#0F766E"/>
-  <text x="366" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0F766E">855 tok</text>
+  <rect x="260" y="139" width="148" height="17" rx="4" fill="#0F766E"/>
+  <text x="416" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0F766E">1,291 tok</text>
   <rect x="814" y="124" width="74" height="24" rx="12" fill="#CCFBF1" stroke="#99F6E4"/>
-  <text x="851" y="140" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#115E59">-77.9%</text>
+  <text x="851" y="140" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#115E59">-66.7%</text>
 
-  <!-- Row 2: yest-skill-humanizer (1485 -> 585, -60.6%) -->
+  <!-- Row 2: yest-skill-humanizer (1485 -> 582, -60.8%) -->
   <text x="32" y="198" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1C1917">yest-skill-humanizer</text>
   <text x="32" y="215" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#57534E">ID/EN + social -> EN (Claude)</text>
   <rect x="260" y="183" width="171" height="17" rx="4" fill="#BE123C"/>
   <text x="439" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#9F1239">1,485 tok</text>
   <rect x="260" y="204" width="67" height="17" rx="4" fill="#0F766E"/>
-  <text x="335" y="217" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0F766E">585 tok</text>
+  <text x="335" y="217" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0F766E">582 tok</text>
   <rect x="814" y="189" width="74" height="24" rx="12" fill="#CCFBF1" stroke="#99F6E4"/>
-  <text x="851" y="205" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#115E59">-60.6%</text>
+  <text x="851" y="205" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#115E59">-60.8%</text>
 
-  <!-- Row 3: polyglot-engineering-suite (1201 -> 581, -51.6%) -->
+  <!-- Row 3: polyglot-engineering-suite (1201 -> 533, -55.6%) -->
   <text x="32" y="263" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1C1917">polyglot-engineering-suite</text>
   <text x="32" y="280" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#57534E">6 stacks -> Fastify TS + script</text>
   <rect x="260" y="248" width="138" height="17" rx="4" fill="#BE123C"/>
   <text x="406" y="261" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#9F1239">1,201 tok</text>
-  <rect x="260" y="269" width="67" height="17" rx="4" fill="#0F766E"/>
-  <text x="335" y="282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0F766E">581 tok</text>
+  <rect x="260" y="269" width="61" height="17" rx="4" fill="#0F766E"/>
+  <text x="329" y="282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0F766E">533 tok</text>
   <rect x="814" y="254" width="74" height="24" rx="12" fill="#CCFBF1" stroke="#99F6E4"/>
-  <text x="851" y="270" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#115E59">-51.6%</text>
+  <text x="851" y="270" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#115E59">-55.6%</text>
 
   <!-- Axis ticks -->
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#78716C" text-anchor="middle">
@@ -72,9 +72,9 @@
   <!-- Callout Box: Modeled 20-Turn Compounding Impact -->
   <rect x="32" y="338" width="856" height="78" rx="10" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="1"/>
   <text x="48" y="361" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1C1917">20-Turn Input-Replay Compounding (Modeled Estimate Before Prompt Caching)</text>
-  <text x="48" y="382" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#57534E">UI Blueprint: 77,520 -> 17,100 tok (-60,420)  |  Humanizer: 29,700 -> 11,700 (-18,000)  |  Polyglot: 24,020 -> 11,620 (-12,400)</text>
+  <text x="48" y="382" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#57534E">UI Blueprint: 77,520 -> 25,820 tok (-51,700)  |  Humanizer: 29,700 -> 11,640 (-18,060)  |  Polyglot: 24,020 -> 10,660 (-13,360)</text>
   <text x="48" y="402" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#57534E">Large multi-stack pack reference (~10.2K static): 192K -> 31.2K (-83.8%) or 14.6K with forked isolation (-92.4%)</text>
 
   <!-- Footer -->
-  <text x="32" y="438" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#78716C">All 3 measured runs passed validate_output.py (0 errors, 0 warnings). Unlicensed 4th skill hit Red License Hard Stop (0 files written).</text>
+  <text x="32" y="438" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#78716C">All 3 unspoiled runs passed validate_output.py (0 errors, 0 warnings). Unlicensed 4th skill hit Red License Hard Stop (0 files written).</text>
 </svg>
