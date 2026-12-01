@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 from typing import Any
+
+from _common import compute_directory_hashes, estimate_tokens, parse_frontmatter
 
 STANDARD_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 CLAUDE_OVERLAY_KEYS = {
@@ -19,11 +20,6 @@ CLAUDE_OVERLAY_KEYS = {
 }
 BUDGET_LIMITS = {"strict": 800, "balanced": 1500, "standard": 3000}
 FORBIDDEN_NAME_WORDS = ("anthropic", "claude")
-
-
-def estimate_tokens(text: str) -> int:
-    cleaned = text.strip()
-    return math.ceil(len(cleaned) / 4) if cleaned else 0
 
 
 def is_valid_skill_name(name: str) -> bool:
@@ -55,64 +51,6 @@ def extract_markdown_links(text: str) -> list[str]:
                 continue
         idx = end_bracket + 1
     return links
-
-
-def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        return {}, text
-
-    end_idx = None
-    for idx in range(1, len(lines)):
-        if lines[idx].strip() == "---":
-            end_idx = idx
-            break
-    if end_idx is None:
-        return {}, text
-
-    fm_lines = lines[1:end_idx]
-    body = "\n".join(lines[end_idx + 1 :]).lstrip("\n")
-    data: dict[str, Any] = {}
-    i = 0
-    while i < len(fm_lines):
-        line = fm_lines[i]
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#") or ":" not in line or line.startswith((" ", "\t")):
-            i += 1
-            continue
-        key, raw_val = line.split(":", 1)
-        key = key.strip()
-        val = raw_val.strip()
-
-        if val in (">-", ">", "|-", "|"):
-            block: list[str] = []
-            i += 1
-            while i < len(fm_lines) and (fm_lines[i].startswith((" ", "\t")) or not fm_lines[i].strip()):
-                block.append(fm_lines[i].strip())
-                i += 1
-            sep = " " if val.startswith(">") else "\n"
-            data[key] = sep.join(part for part in block if part).strip()
-            continue
-
-        if val == "":
-            nested: dict[str, str] = {}
-            items: list[str] = []
-            i += 1
-            while i < len(fm_lines) and fm_lines[i].startswith((" ", "\t")):
-                sub = fm_lines[i].strip()
-                if sub.startswith("- "):
-                    items.append(sub[2:].strip().strip("\"'"))
-                elif ":" in sub:
-                    sk, sv = sub.split(":", 1)
-                    nested[sk.strip()] = sv.strip().strip("\"'")
-                i += 1
-            data[key] = items if items else nested
-            continue
-
-        data[key] = val.strip("\"'")
-        i += 1
-
-    return data, body
 
 
 def measure_skill(skill_dir: Path) -> dict[str, Any]:
@@ -226,10 +164,13 @@ def validate_skill(
                     f"Chained local Markdown link (>1 level) in {ref_file.relative_to(output_dir).as_posix()}: {nested_href}"
                 )
 
+    output_digest, _ = compute_directory_hashes(output_dir)
+
     scorecard: dict[str, Any] = {
         "token_method": "heuristic_chars_div_4",
         "target_harness": target,
         "budget_tier": budget,
+        "output_digest_sha256": output_digest,
         "after": {
             "metadata_tokens": out_data["meta_tokens"],
             "body_tokens": out_data["body_tokens"],
@@ -242,11 +183,27 @@ def validate_skill(
     if source_dir and source_dir.resolve() != output_dir.resolve():
         src_data = measure_skill(source_dir)
         meta_map = fm.get("metadata") if isinstance(fm.get("metadata"), dict) else {}
-        for req_key in ("adapted_from", "source_commit", "source_license"):
+        for req_key in ("adapted_from", "source_version", "source_commit", "source_license"):
             if not meta_map.get(req_key):
                 warnings.append(f"Missing provenance metadata key: metadata.{req_key}")
         if not ((output_dir / "ATTRIBUTION.md").is_file() or (output_dir / "LICENSE").is_file()):
             warnings.append("Missing ATTRIBUTION.md or LICENSE in adapted output directory.")
+
+        lockfile = output_dir / ".adapter-lock.json"
+        if not lockfile.is_file():
+            warnings.append("Missing .adapter-lock.json in adapted output directory (needed for future update checks).")
+        else:
+            try:
+                lock_data = json.loads(lockfile.read_text(encoding="utf-8"))
+                locked_out = ""
+                if isinstance(lock_data, dict) and isinstance(lock_data.get("adaptation"), dict):
+                    locked_out = str(lock_data["adaptation"].get("output_digest_sha256", "")).strip()
+                if locked_out and locked_out != output_digest:
+                    warnings.append(
+                        ".adapter-lock.json adaptation.output_digest_sha256 does not match current output directory digest."
+                    )
+            except (json.JSONDecodeError, OSError):
+                warnings.append("Invalid or unreadable .adapter-lock.json in adapted output directory.")
 
         before_static = src_data["static_tokens"]
         after_static = out_data["static_tokens"]

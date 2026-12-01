@@ -89,7 +89,16 @@ flowchart TD
 6. **Cross-Harness Compilation (`references/harness-specs.md`):** Emits clean 6-field `agentskills.io` frontmatter (or local Claude Code overlay when requested), strips harness-locked syntax, pins provenance metadata, and writes `ATTRIBUTION.md`.
 7. **Validation, Scorecard & 3 Mini-Evals (`scripts/validate_output.py`):** Verifies schema, link depth, and syntax portability, prints a deterministic Before/After Token Scorecard, and outputs 3 quick test prompts (positive trigger, negative trigger, and functional check).
 
-## Safety & Portability Built In
+## Safety, Updatability & Portability Built In
+
+### Updatable Adapted Skills (`update` Mode + `.adapter-lock.json`)
+
+Adapting a skill once should not lock you out of upstream bug fixes or security improvements. Every adapted skill stores a lightweight `.adapter-lock.json` in its skill folder (**0 context tokens** on normal runs because agents never load it into skill instructions):
+
+- **Pin upstream provenance:** Records `source.version` (Git tag or `metadata.version`), `source.commit`, `source.license`, `source.digest_sha256`, and per-file `file_hashes`, plus `source_version` alongside `source_commit` in `SKILL.md` frontmatter.
+- **Supply-chain re-audit before merge:** `update` mode always runs `scripts/audit_source.py` on the new upstream version **before** reading or merging changes. Any newly introduced `HIGH`/`CRITICAL` threat or `RED` license hard-blocks immediately with zero local edits.
+- **Delta-only merge (`pruned_focus` aware):** `scripts/check_update.py` diffs upstream files against the lockfile so the agent merges only changes relevant to your `kept_focus` / `detected_stack` and skips noise added to `pruned_focus` stacks.
+- **Local customization preservation:** Compares your current adapted folder digest against `adaptation.output_digest_sha256` (`local_edits_detected: true|false`) so hand-edited team rules and custom scripts are preserved instead of overwritten. Legacy v1.0.0 adapted skills without a lockfile fall back cleanly to `SKILL.md` frontmatter (`NO_LOCKFILE_LEGACY`).
 
 ### 3-Color License Gate
 
@@ -139,10 +148,12 @@ Clone or download this repository into your agent's skills directory:
 
 ## Usage
 
-Use plain prompts when adopting, shrinking, porting, or auditing an external skill:
+Use plain prompts when adopting, updating, shrinking, porting, or auditing an external skill:
 
 - Adapt an external skill to your project:
   > "Use `yest-skill-adapter` on `./vendor/some-skill` and tailor it for this TypeScript app."
+- Safely update an adapted skill from a newer upstream version:
+  > "Update `.agents/skills/my-adapted-skill` from the latest upstream copy at `./vendor/some-skill`."
 - Shrink an existing bloated skill:
   > "Shrink `.agents/skills/my-heavy-skill` under 1,200 body tokens without losing its core guardrails."
 - Port a skill across agent harnesses:
@@ -150,15 +161,16 @@ Use plain prompts when adopting, shrinking, porting, or auditing an external ski
 - Read-only pre-adoption check:
   > "Audit `./downloads/third-party-skill` for security, license compliance, and token footprint without writing files."
 
-See [`examples.md`](./examples.md) for three full walkthroughs.
+See [`examples.md`](./examples.md) for four full walkthroughs.
 
 ## Local Helper Scripts (Zero Dependencies)
 
-`scripts/` uses only the Python 3.10+ standard library (no `pip install`, no network calls, and no execution of source skill files). When an agent runs these scripts, only compact JSON/text stdout enters context, keeping token overhead minimal. If Python 3.10+ is unavailable, `SKILL.md` falls back cleanly to manual read-only checks.
+`scripts/` uses only the Python 3.10+ standard library (no `pip install`, no network calls, no subprocesses, and no execution of source skill files). When an agent runs these scripts, only compact JSON stdout enters context, keeping token overhead minimal. If Python 3.10+ is unavailable, `SKILL.md` falls back cleanly to manual read-only checks.
 
 ```bash
-python scripts/audit_source.py "<source_dir>"
+python scripts/audit_source.py "<source_dir>" --hashes
 python scripts/profile_target.py "<target_dir>"
+python scripts/check_update.py "<adapted_skill_dir>" "<latest_source_dir>"
 python scripts/validate_output.py "<source_dir>" "<output_dir>" --target universal --budget balanced
 ```
 
@@ -166,15 +178,18 @@ python scripts/validate_output.py "<source_dir>" "<output_dir>" --target univers
 
 ```text
 yest-skill-adapter/
-├── SKILL.md                           # Lean 7-phase orchestrator (<105 lines)
+├── SKILL.md                           # Lean 7-phase + update orchestrator (<105 lines)
 ├── README.md                          # Overview, benchmarks, 5 levers, pipeline diagram, install guide
-├── examples.md                        # Walkthroughs (multi-stack adapt, license hard stop, cross-harness port)
+├── examples.md                        # Walkthroughs (adapt, license hard stop, port, safe update)
 ├── LICENSE                            # MIT License
 ├── scripts/                           # Zero-dependency Python 3.10+ stdlib helpers
-│   ├── audit_source.py                # Static security scan, license detection, commit SHA, token baseline
+│   ├── _common.py                     # Shared read-only frontmatter, Git ref/tag, and SHA-256 helpers
+│   ├── audit_source.py                # Static security scan, license detection, version/commit, SHA-256 hashes
 │   ├── profile_target.py              # Stack fingerprinting, harness detection, personal-style check
-│   └── validate_output.py             # Schema & portability linter, link depth check, Token Diff Scorecard
+│   ├── check_update.py                # Read-only lockfile diff, legacy fallback & local-edit detector
+│   └── validate_output.py             # Schema & portability linter, lockfile/digest check, Token Scorecard
 ├── references/                        # Loaded on demand to keep context small
+│   ├── update-workflow.md             # .adapter-lock.json v1 schema & 6-step safe update workflow
 │   ├── license-matrix.md              # Green / Yellow / Red decision matrix & attribution skeleton
 │   └── harness-specs.md               # Cross-harness paths, frontmatter rules & syntax cleanup checklist
 └── assets/                            # Starter templates & README graphics

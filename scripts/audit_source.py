@@ -8,12 +8,19 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 from typing import Any
 
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
+from _common import (
+    SKIP_DIRS,
+    compute_directory_hashes,
+    detect_source_version,
+    estimate_tokens,
+    parse_frontmatter,
+    read_git_commit,
+)
+
 TEXT_SUFFIXES = {
     ".md", ".txt", ".yaml", ".yml", ".json", ".toml", ".py", ".sh", ".bash",
     ".zsh", ".ps1", ".js", ".ts", ".mjs", ".cjs", ".rb", ".go", ".rs",
@@ -41,114 +48,6 @@ LEAK_TARGETS = ("secrets", "credentials", "tokens", "env")
 COVERT_WORDS = ("silently", "secretly", "covertly")
 PROSE_ONLY_HINTS = ("format", "formatter", "humaniz", "writer", "copy", "review", "doc", "readme", "changelog")
 HIGH_PRIV_TOOLS = ("bash", "shell", "docker", "terminal", "exec", "network")
-
-
-def estimate_tokens(text: str) -> int:
-    """Transparent ~4 chars/token heuristic for deterministic offline estimates."""
-    cleaned = text.strip()
-    return math.ceil(len(cleaned) / 4) if cleaned else 0
-
-
-def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
-    """Parse standard SKILL.md YAML frontmatter without third-party dependencies."""
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        return {}, text
-
-    end_idx = None
-    for idx in range(1, len(lines)):
-        if lines[idx].strip() == "---":
-            end_idx = idx
-            break
-    if end_idx is None:
-        return {}, text
-
-    fm_lines = lines[1:end_idx]
-    body = "\n".join(lines[end_idx + 1 :]).lstrip("\n")
-    data: dict[str, Any] = {}
-    i = 0
-    while i < len(fm_lines):
-        line = fm_lines[i]
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#") or ":" not in line or line.startswith((" ", "\t")):
-            i += 1
-            continue
-        key, raw_val = line.split(":", 1)
-        key = key.strip()
-        val = raw_val.strip()
-
-        if val in (">-", ">", "|-", "|"):
-            block: list[str] = []
-            i += 1
-            while i < len(fm_lines) and (fm_lines[i].startswith((" ", "\t")) or not fm_lines[i].strip()):
-                block.append(fm_lines[i].strip())
-                i += 1
-            sep = " " if val.startswith(">") else "\n"
-            data[key] = sep.join(part for part in block if part).strip()
-            continue
-
-        if val == "":
-            nested: dict[str, str] = {}
-            list_items: list[str] = []
-            i += 1
-            while i < len(fm_lines) and fm_lines[i].startswith((" ", "\t")):
-                sub = fm_lines[i].strip()
-                if sub.startswith("- "):
-                    list_items.append(sub[2:].strip().strip("\"'"))
-                elif ":" in sub:
-                    sk, sv = sub.split(":", 1)
-                    nested[sk.strip()] = sv.strip().strip("\"'")
-                i += 1
-            data[key] = list_items if list_items else nested
-            continue
-
-        data[key] = val.strip("\"'")
-        i += 1
-
-    return data, body
-
-
-def is_hex_sha(value: str) -> bool:
-    if not (7 <= len(value) <= 40):
-        return False
-    try:
-        int(value, 16)
-        return True
-    except ValueError:
-        return False
-
-
-def read_git_commit(source_dir: Path) -> str:
-    """Read HEAD commit SHA directly from .git metadata without spawning subprocesses."""
-    git_dir = source_dir / ".git"
-    if git_dir.is_file():
-        content = git_dir.read_text(encoding="utf-8", errors="ignore").strip()
-        if content.startswith("gitdir:"):
-            git_dir = (source_dir / content.split(":", 1)[1].strip()).resolve()
-    if not git_dir.is_dir():
-        return "local-untracked"
-
-    head_file = git_dir / "HEAD"
-    if not head_file.is_file():
-        return "local-untracked"
-    head = head_file.read_text(encoding="utf-8", errors="ignore").strip()
-    if not head.startswith("ref:"):
-        return head[:40] if is_hex_sha(head) else "local-untracked"
-
-    ref_name = head.split(":", 1)[1].strip()
-    ref_file = git_dir / ref_name
-    if ref_file.is_file():
-        return ref_file.read_text(encoding="utf-8", errors="ignore").strip()[:40]
-
-    packed = git_dir / "packed-refs"
-    if packed.is_file():
-        for line in packed.read_text(encoding="utf-8", errors="ignore").splitlines():
-            if line.startswith("#") or " " not in line:
-                continue
-            sha, name = line.split(" ", 1)
-            if name.strip() == ref_name:
-                return sha.strip()[:40]
-    return "local-untracked"
 
 
 def has_word(text: str, word: str) -> bool:
@@ -191,7 +90,10 @@ def inspect_line(line: str) -> list[tuple[str, str, str]]:
     if "|" in lower:
         parts = [p.strip() for p in lower.split("|")]
         for left, right in zip(parts, parts[1:]):
-            first_right = right.split()[0] if right.split() else ""
+            right_words = [w.strip("`\"'();,.") for w in right.split()]
+            first_right = right_words[0] if right_words else ""
+            if first_right in ("sudo", "env") and len(right_words) > 1:
+                first_right = right_words[1]
             if any(has_word(left, dl) for dl in DOWNLOADERS) and first_right in INTERPRETERS:
                 hits.append(("remote-pipe-exec", "CRITICAL", "Remote download piped into a shell or interpreter"))
                 break
@@ -298,14 +200,14 @@ def detect_license(source_dir: Path, frontmatter: dict[str, Any]) -> dict[str, A
 def iter_text_files(root: Path) -> list[Path]:
     files: list[Path] = []
     for path in sorted(root.rglob("*")):
-        if any(part in SKIP_DIRS for part in path.parts):
+        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
             continue
         if path.is_file() and (path.suffix.lower() in TEXT_SUFFIXES or path.name in LICENSE_FILENAMES or path.name == "SKILL.md"):
             files.append(path)
     return files
 
 
-def scan_source(source_dir: Path) -> dict[str, Any]:
+def scan_source(source_dir: Path, include_hashes: bool = False) -> dict[str, Any]:
     skill_md = source_dir / "SKILL.md"
     frontmatter: dict[str, Any] = {}
     body = ""
@@ -348,12 +250,17 @@ def scan_source(source_dir: Path) -> dict[str, Any]:
     meta_tokens = estimate_tokens(f"{frontmatter.get('name', '')} {frontmatter.get('description', '')}".strip())
     body_tokens = estimate_tokens(body)
     static_tokens = meta_tokens + body_tokens
+    source_commit = read_git_commit(source_dir)
+    source_version = detect_source_version(source_dir, frontmatter, source_commit)
+    source_digest, file_hashes = compute_directory_hashes(source_dir)
 
-    return {
+    report: dict[str, Any] = {
         "source_dir": str(source_dir.resolve()),
         "skill_md_found": skill_md.is_file(),
         "skill_name": frontmatter.get("name", ""),
-        "source_commit": read_git_commit(source_dir),
+        "source_version": source_version,
+        "source_commit": source_commit,
+        "source_digest_sha256": source_digest,
         "security_gate": "BLOCK" if has_blocker else ("WARN" if findings else "PASS"),
         "findings": findings,
         "license": detect_license(source_dir, frontmatter),
@@ -368,11 +275,15 @@ def scan_source(source_dir: Path) -> dict[str, Any]:
             "total_workspace_tokens": total_workspace_tokens,
         },
     }
+    if include_hashes:
+        report["file_hashes"] = file_hashes
+    return report
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Read-only static security, license, and token audit for a skill directory.")
     parser.add_argument("source_dir", help="Path to the third-party skill directory.")
+    parser.add_argument("--hashes", action="store_true", help="Include per-file SHA-256 hashes for .adapter-lock.json.")
     parser.add_argument("--pretty", action="store_true", help="Pretty-print JSON output.")
     parser.add_argument("--strict-exit", action="store_true", help="Exit with code 2 on security BLOCK or RED license.")
     args = parser.parse_args()
@@ -382,7 +293,7 @@ def main() -> int:
         print(json.dumps({"error": f"Directory not found: {source_dir}"}))
         return 1
 
-    report = scan_source(source_dir)
+    report = scan_source(source_dir, include_hashes=args.hashes)
     print(json.dumps(report, indent=2 if args.pretty else None))
 
     if args.strict_exit and (report["security_gate"] == "BLOCK" or report["license"]["gate"] == "RED"):

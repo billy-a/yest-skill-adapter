@@ -1,6 +1,6 @@
 # Cross-Harness Compilation Specs
 
-Last Verified: `2026-11-30`
+Last Verified: `2026-12-01`
 
 Load this reference in Phase 6 before writing compiled skill files so directory layout, YAML frontmatter, and inline syntax work cleanly on the chosen target harness.
 
@@ -27,6 +27,7 @@ Use only these 6 standard top-level YAML keys so strict validators and web uploa
 - `compatibility` (optional): short runtime/environment note (e.g., `Requires Python 3.10+`).
 - `metadata` (optional): flat key-value map for provenance pinning:
   - `adapted_from`: upstream repository URL or local source label
+  - `source_version`: upstream Git tag or `metadata.version` (or `unversioned`)
   - `source_commit`: exact 7–40 char git commit SHA (or `local-untracked`)
   - `source_license`: detected upstream SPDX license
   - `adapted_at`: ISO date (`YYYY-MM-DD`)
